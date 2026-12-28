@@ -136,3 +136,20 @@ SIMPLE_JWT = {
 
 # Clave de API de TMDb
 TMDB_API_KEY = os.environ.get('TMDB_API_KEY', '5204a489f0d49016a63eac0dd75dabbe')
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+        },
+    },
+    'loggers': {
+        'django.request': {
+            'handlers': ['console'],
+            'level': 'ERROR',
+            'propagate': False,
+        },
+    },
+}
