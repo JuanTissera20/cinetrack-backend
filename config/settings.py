@@ -68,13 +68,16 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 
 # Base de datos: usa MYSQL_URL en Railway o XAMPP (BD_CinePersonal) en local
-DATABASE_URL = os.environ.get('MYSQL_URL')
+DATABASE_URL = os.environ.get('DATABASE_URL') or os.environ.get('MYSQL_URL')
 
 if DATABASE_URL:
-    # Limpia ?ssl-mode=REQUIRED de Aiven para evitar error en mysqlclient
     clean_url = DATABASE_URL.split('?')[0]
+    ssl_obligatorio = clean_url.startswith(('postgres://', 'postgresql://'))
     DATABASES = {
-        'default': dj_database_url.parse(clean_url)
+        'default': dj_database_url.parse(
+            clean_url,
+            ssl_require=ssl_obligatorio,
+        )
     }
 else:
     DATABASES = {
