@@ -130,6 +130,36 @@ class TrendingMediaView(APIView):
                 {"error": "TMDb no devolvió JSON", "status": response.status_code},
                 status=502,
             )
+        try:
+            data = response.json()
+        except ValueError:
+            logger.error(
+                "DEBUG_TMDB_NO_JSON url=%s status=%s ct=%s body=%r",
+                url,
+                response.status_code,
+                response.headers.get("Content-Type"),
+                response.text[:300],
+            )
+            return Response(
+                {"error": "TMDb no devolvió JSON", "status": response.status_code},
+                status=502,
+            )
+
+        results = []
+        for item in data.get("results", []):
+            media_type = item.get("media_type")
+            if media_type not in ["movie", "tv"]:
+                continue
+            results.append({
+                "tmdb_id": item.get("id"),
+                "media_type": media_type,
+                "title": item.get("title") if media_type == "movie" else item.get("name"),
+                "poster_path": item.get("poster_path"),
+                "vote_average": item.get("vote_average"),
+                "release_date": item.get("release_date") if media_type == "movie" else item.get("first_air_date"),
+            })
+
+        return Response(results[:12])    
 
 class RegisterView(generics.CreateAPIView):
     serializer_class = RegisterSerializer
