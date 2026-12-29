@@ -91,7 +91,7 @@ class TrendingMediaView(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request):
-        url = TMDB_BASE_URL
+        url = f"{TMDB_BASE_URL.rstrip('/')}/trending/all/week"
         params = {
             "api_key": settings.TMDB_API_KEY,
             "language": "es-AR"
