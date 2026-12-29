@@ -67,7 +67,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
-# Base de datos: usa MYSQL_URL en Railway o XAMPP (BD_CinePersonal) en local
+
 DATABASE_URL = os.environ.get('DATABASE_URL') or os.environ.get('MYSQL_URL')
 
 if DATABASE_URL:
@@ -135,7 +135,7 @@ SIMPLE_JWT = {
 }
 
 # Clave de API de TMDb
-TMDB_API_KEY = os.environ.get('TMDB_API_KEY', '5204a489f0d49016a63eac0dd75dabbe')
+TMDB_API_KEY = os.environ.get('TMDB_API_KEY')
 
 LOGGING = {
     'version': 1,
