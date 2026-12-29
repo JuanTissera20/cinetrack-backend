@@ -41,26 +41,44 @@ def media_detail(request, media_type, tmdb_id):
     """
     region = request.GET.get('region', 'AR').upper()
     data = get_tmdb_details(tmdb_id=tmdb_id, media_type=media_type)
-    
+
     if not data:
         return Response({'error': 'No se encontró el título en TMDb'}, status=status.HTTP_404_NOT_FOUND)
 
-    # Extraemos las plataformas disponibles para el país indicado (ej: AR)
     providers_data = data.get('watch/providers', {}).get('results', {}).get(region, {})
-    streaming = [p['provider_name'] for p in providers_data.get('flatrate', [])]
-    rent = [p['provider_name'] for p in providers_data.get('rent', [])]
+
+    def format_providers(items):
+        return [
+            {
+                'provider_name': p.get('provider_name'),
+                'logo_path': p.get('logo_path'),
+            }
+            for p in items
+            if p.get('provider_name')
+        ]
+
+    flatrate = providers_data.get('flatrate', [])
+    rent = providers_data.get('rent', [])
+    buy = providers_data.get('buy', [])
 
     return Response({
         'tmdb_id': data.get('id'),
         'title': data.get('title') or data.get('name'),
         'overview': data.get('overview'),
+        'release_date': data.get('release_date') or data.get('first_air_date'),
         'runtime': data.get('runtime') or (data.get('episode_run_time')[0] if data.get('episode_run_time') else None),
         'genres': [g['name'] for g in data.get('genres', [])],
         'vote_average': data.get('vote_average'),
+        'watch_providers': {
+            'flatrate': format_providers(flatrate),
+            'rent': format_providers(rent),
+            'buy': format_providers(buy),
+        },
+        # Compatibilidad por si SearchComponent u otra vista todavía usa `platforms`
         'platforms': {
-            'streaming': streaming, # Suscripción (Netflix, Prime, Max, Disney+)
-            'rent': rent            # Alquiler (Apple TV, Google Play)
-        }
+            'streaming': [p['provider_name'] for p in flatrate if p.get('provider_name')],
+            'rent': [p['provider_name'] for p in rent if p.get('provider_name')],
+        },
     })
 
 class UserMediaViewSet(viewsets.ModelViewSet):
